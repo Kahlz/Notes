@@ -26,3 +26,20 @@ Buka `index.html` langsung di browser, atau deploy ke GitHub Pages.
 ## Deploy (GitHub Pages)
 
 CI di `.github/workflows/pages.yml` — deploy otomatis saat push ke `main`.
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+  A[index.html] --> B[localStorage<br>key: brainstormIde]
+  B --> C[render list ide<br>+ label umur<br>baru / 🔥 / dingin]
+  C --> D[Selesai / hapus]
+  D --> B
+  E[.github/workflows/pages.yml] --> F[GitHub Pages]
+  A --> F
+```
+
+- `index.html` — satu-satunya asset; markup + CSS + JS.
+- Data (list ide + flag selesai) di `localStorage` key `brainstormIde`.
+- Umur item = `hariSejak(createdAt)`; label dingin jika ≥3 hari.
+- GitHub Pages via Actions deploy `index.html` setelah push.
