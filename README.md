@@ -1,45 +1,41 @@
-# BrainstormIde
+# Notes
 
-Papan ide sederhana untuk menangkap ide yang muncul tiba-tiba. Nanti bisa lupa beberapa hari kemudian — ini tempat mencatatnya dulu, biar nggak hilang.
+A minimal notes/brainstorm app. Jot an idea, mark it done, delete it. No structure, no accounts.
 
-## Fitur
+## Features
 
-- Input ide apa saja (bebas, tanpa struktur)
-- Tiap item punya label umur: `baru sekarang`, `1 hari`, `n hari`
-  - 🔥 merah = sudah ≥1 hari (semenit lama)
-  - abu = ≥3 hari (dingin, belum dikerjakan)
-- Tandai `Selesai` / batalkan
-- Hapus item
-- Simpan di `localStorage` browser
-- Responsive, dark mode
+- Free-form idea input
+- Mark done / undo done, delete items
+- Data saved in browser `localStorage`
+- Dark theme, responsive
+- Android APK via WebView wrapper (full-screen, immersive)
 
-## Teknologi
+## Tech
 
-- Vanilla HTML / CSS / JavaScript (single `index.html`)
-- localStorage
-- No framework, no build step
+- Vanilla HTML / CSS / JavaScript — single `assets/index.html`
+- Android: WebView (`com.brainstorm.ide`), minSdk 24, targetSdk 35
 
-## Jalankan
+## Run
 
-Buka `index.html` langsung di browser, atau deploy ke GitHub Pages.
+- Web: open `index.html` in a browser, or deploy via GitHub Pages.
+- Android: `gradle :app:assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Deploy (GitHub Pages)
 
-CI di `.github/workflows/pages.yml` — deploy otomatis saat push ke `main`.
+`.github/workflows/pages.yml` — auto-deploys on push to `main`.
 
-## Arsitektur
+## Architecture
 
 ```mermaid
 flowchart LR
-  A[index.html] --> B[localStorage<br>key: brainstormIde]
-  B --> C[render list ide<br>+ label umur<br>baru / 🔥 / dingin]
-  C --> D[Selesai / hapus]
+  A[assets/index.html] --> B[localStorage<br>key: brainstormIde]
+  B --> C[render list<br>done / undo / delete]
+  C --> D[add / mark done / delete]
   D --> B
-  E[.github/workflows/pages.yml] --> F[GitHub Pages]
-  A --> F
+  E[WebView MainActivity] --> A
+  F[.github/workflows/pages.yml] --> G[GitHub Pages]
 ```
 
-- `index.html` — satu-satunya asset; markup + CSS + JS.
-- Data (list ide + flag selesai) di `localStorage` key `brainstormIde`.
-- Umur item = `hariSejak(createdAt)`; label dingin jika ≥3 hari.
-- GitHub Pages via Actions deploy `index.html` setelah push.
+- `assets/index.html` — the only web asset; markup + CSS + JS.
+- Data (items + done flag) in `localStorage` key `brainstormIde`.
+- Android app is a full-screen WebView shell around the same file.
