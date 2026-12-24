@@ -1,5 +1,9 @@
 # Notes
 
+<p align="center">
+  <img src="app_icon.png" width="120" alt="Notes app icon">
+</p>
+
 A minimal notes/brainstorm app. Jot an idea, mark it done, delete it. No structure, no accounts.
 
 ## Features
