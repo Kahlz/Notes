@@ -1,72 +1,51 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Brainstorm Ide</title>
+<title>Notes</title>
 <style>
-:root{--bg:#0a0a0f;--card:#141420;--acc:#b4ff39;--txt:#f2f2ff;--mut:#8a8aa0;--warn:#ff5470}
+:root{--bg:#0a0a0f;--card:#141420;--acc:#b4ff39;--txt:#f2f2ff;--mut:#8a8aa0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:24px 16px}
 .wrap{max-width:640px;margin:0 auto}
-h1{font-size:1.6rem;margin-bottom:4px}
-.sub{color:var(--mut);font-size:.85rem;margin-bottom:20px}
-.form{display:flex;gap:8px;margin-bottom:20px}
+h1{font-size:1.4rem;margin-bottom:16px;text-align:center}
+.form{display:flex;gap:8px;margin-bottom:16px}
 .form input{flex:1;background:var(--card);border:1px solid #2a2a40;color:var(--txt);padding:12px 14px;border-radius:10px;font-size:1rem}
 .form input:focus{outline:none;border-color:var(--acc)}
-.form button{background:var(--acc);color:#0a0a0f;border:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer}
-.list{display:flex;flex-direction:column;gap:10px}
-.item{background:var(--card);border:1px solid #2a2a40;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:start;gap:10px}
+.form button{background:var(--acc);color:#0a0a0f;border:none;padding:12px 18px;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid #2a2a40;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .item.done .text{text-decoration:line-through;opacity:.5}
 .item .text{flex:1;font-size:1rem}
-.meta{color:var(--mut);font-size:.7rem;margin-top:4px}
-.age{font-weight:600}
-.age.hot{color:var(--acc)}
-.age.cold{color:var(--warn)}
 .del{background:none;border:none;color:var(--mut);font-size:1rem;cursor:pointer;padding:4px 8px}
-.del:hover{color:var(--warn)}
+.del:hover{color:#ff5470}
 .done-btn{background:none;border:1px solid #2a2a40;color:var(--mut);font-size:.8rem;padding:6px 10px;border-radius:8px;cursor:pointer}
 .done-btn:hover{border-color:var(--acc);color:var(--acc)}
-.empty{text-align:center;color:var(--mut);padding:40px 0}
-.count{color:var(--mut);font-size:.8rem;margin-bottom:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Brainstorm Ide</h1>
-<p class="sub">Catat ide yang mampir di kepala. Nggak usah rapi, penting tercatat.</p>
+<h1>Notes</h1>
 <form class="form" id="f">
-<input id="txt" placeholder="Ide baru... (misal: bikin web untuk ngatur jadwal nonton)" autocomplete="off" required>
-<button type="submit">+ Tambah</button>
+<input id="txt" placeholder="New idea…" autocomplete="off" required>
+<button type="submit">+</button>
 </form>
-<div class="count" id="count"></div>
 <div class="list" id="list"></div>
 </div>
 <script>
 const KEY='brainstormIde';
 let items=JSON.parse(localStorage.getItem(KEY)||'[]');
 const list=document.getElementById('list');
-const count=document.getElementById('count');
 function save(){localStorage.setItem(KEY,JSON.stringify(items));}
-function daysBetween(a,b){const ms=b-a;return Math.floor(ms/86400000);}
 function render(){
-  const active=items.filter(i=>!i.done).length;
-  const done=items.filter(i=>i.done).length;
-  count.textContent=active?`${active} ide aktif, ${done} selesai`:(done?`${done} ide selesai`:``);
   list.innerHTML='';
-  if(!items.length){list.innerHTML='<div class="empty">Belum ada ide. Nanti kalau kepikiran, langsung input.</div>';return;}
   items.forEach((it,idx)=>{
-    const days=daysBetween(new Date(it.created),new Date());
-    let age='';
-    if(days===0)age='baru sekarang';
-    else if(days===1)age='1 hari';
-    else age=days+' hari';
-    const cls=days>=3?'cold':(days>=1?'hot':'');
     const d=document.createElement('div');
     d.className='item'+(it.done?' done':'');
-    d.innerHTML=`<div class="text">${esc(it.text)}<div class="meta"><span class="age ${cls}">🔥 ${age}</span> &middot; ${new Date(it.created).toLocaleString('id-ID')}</div></div>`;
+    d.innerHTML=`<div class="text">${esc(it.text)}</div>`;
     const btns=document.createElement('div');
-    const b=document.createElement('button');b.className='done-btn';b.textContent=it.done?'↺':'Selesai';
+    const b=document.createElement('button');b.className='done-btn';b.textContent=it.done?'↺':'✓';
     b.onclick=()=>{it.done=!it.done;save();render();};
     const dl=document.createElement('button');dl.className='del';dl.textContent='✕';
     dl.onclick=()=>{items.splice(idx,1);save();render();};

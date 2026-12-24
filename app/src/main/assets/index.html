@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes</title>
+<style>
+:root{--bg:#0a0a0f;--card:#141420;--acc:#b4ff39;--txt:#f2f2ff;--mut:#8a8aa0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:24px 16px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:1.4rem;margin-bottom:16px;text-align:center}
+.form{display:flex;gap:8px;margin-bottom:16px}
+.form input{flex:1;background:var(--card);border:1px solid #2a2a40;color:var(--txt);padding:12px 14px;border-radius:10px;font-size:1rem}
+.form input:focus{outline:none;border-color:var(--acc)}
+.form button{background:var(--acc);color:#0a0a0f;border:none;padding:12px 18px;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid #2a2a40;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item.done .text{text-decoration:line-through;opacity:.5}
+.item .text{flex:1;font-size:1rem}
+.del{background:none;border:none;color:var(--mut);font-size:1rem;cursor:pointer;padding:4px 8px}
+.del:hover{color:#ff5470}
+.done-btn{background:none;border:1px solid #2a2a40;color:var(--mut);font-size:.8rem;padding:6px 10px;border-radius:8px;cursor:pointer}
+.done-btn:hover{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Notes</h1>
+<form class="form" id="f">
+<input id="txt" placeholder="New idea…" autocomplete="off" required>
+<button type="submit">+</button>
+</form>
+<div class="list" id="list"></div>
+</div>
+<script>
+const KEY='brainstormIde';
+let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+const list=document.getElementById('list');
+function save(){localStorage.setItem(KEY,JSON.stringify(items));}
+function render(){
+  list.innerHTML='';
+  items.forEach((it,idx)=>{
+    const d=document.createElement('div');
+    d.className='item'+(it.done?' done':'');
+    d.innerHTML=`<div class="text">${esc(it.text)}</div>`;
+    const btns=document.createElement('div');
+    const b=document.createElement('button');b.className='done-btn';b.textContent=it.done?'↺':'✓';
+    b.onclick=()=>{it.done=!it.done;save();render();};
+    const dl=document.createElement('button');dl.className='del';dl.textContent='✕';
+    dl.onclick=()=>{items.splice(idx,1);save();render();};
+    btns.append(b,dl);d.append(btns);list.append(d);
+  });
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+document.getElementById('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=document.getElementById('txt').value.trim();
+  if(!v)return;
+  items.unshift({text:v,created:Date.now(),done:false});
+  save();render();
+  document.getElementById('txt').value='';
+});
+render();
+</script>
+</body>
+</html>
