@@ -16,6 +16,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         android.webkit.WebView wv = (android.webkit.WebView) findViewById(R.id.webview);
         wv.getSettings().setJavaScriptEnabled(true);
+        wv.getSettings().setDomStorageEnabled(true);
         wv.setWebViewClient(new android.webkit.WebViewClient());
         wv.loadUrl("file:///android_asset/index.html");
     }
